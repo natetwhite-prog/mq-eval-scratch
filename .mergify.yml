@@ -1,0 +1,14 @@
+queue_rules:
+  - name: default
+    queue_conditions:
+      - check-success = simulated-cert-gate
+    merge_conditions:
+      - check-success = simulated-cert-gate
+
+pull_request_rules:
+  - name: queue PRs labeled queue once gate passes
+    conditions:
+      - label = queue
+      - check-success = simulated-cert-gate
+    actions:
+      queue:
