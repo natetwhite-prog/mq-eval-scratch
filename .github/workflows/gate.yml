@@ -1,0 +1,30 @@
+name: gate
+
+# Simulates our home_ops pre-push certification gate as a required GitHub Check.
+# Reads ci_control.txt from the checked-out ref: if it contains the literal string
+# FAIL, the job sleeps then exits non-zero. Otherwise it sleeps 30-90s then passes.
+# This lets us force failure for a specific PR by editing that PR's branch only.
+
+on:
+  pull_request:
+  merge_group:
+
+jobs:
+  simulated-cert-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: sleep to simulate real gate duration
+        shell: bash
+        run: |
+          SEC=$(( (RANDOM % 61) + 30 ))
+          echo "sleeping ${SEC}s to simulate gate runtime"
+          sleep "$SEC"
+      - name: evaluate control file
+        shell: bash
+        run: |
+          if [ -f ci_control.txt ] && grep -q "FAIL" ci_control.txt; then
+            echo "ci_control.txt requests FAILURE -- failing on purpose"
+            exit 1
+          fi
+          echo "gate passed"
